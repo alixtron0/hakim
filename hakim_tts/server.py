@@ -198,11 +198,16 @@ def run_server(
     host: str = "127.0.0.1",
     port: int = 8790,
     models_dir: str | Path = "assets/models",
-    backend: str = "f5",
+    backend: str = "chatterbox",
     model_config: str | Path | None = None,
 ) -> None:
+    is_chatterbox = backend == "chatterbox"
     is_f5 = backend == "f5"
-    if is_f5:
+    if is_chatterbox:
+        from .chatterbox_engine import HakimChatterboxTTS
+
+        engine = HakimChatterboxTTS()
+    elif is_f5:
         from .f5_engine import HakimF5TTS
 
         engine = HakimF5TTS()
@@ -255,7 +260,15 @@ def run_server(
                 self.wfile.write(html_bytes)
                 return
             if self.path == "/api/health":
-                if is_f5:
+                if is_chatterbox:
+                    params_info = {
+                        "backend": "chatterbox-536m",
+                        "total_neural": 536_000_000,
+                        "ezafe_albert": 45_000_000,
+                        "grand_total": 581_000_000,
+                    }
+                    cfg_str = "Chatterbox-Persian-Expressive-V2.5"
+                elif is_f5:
                     params_info = {
                         "backend": "f5-335m",
                         "total_neural": 335_000_000,
@@ -333,7 +346,7 @@ def run_server(
                     mode = str(t.get("mode", "reels_viral"))
                     accent = str(t.get("accent", body.get("accent", "tehrani")))
                     pause_after = float(t.get("pause_after", 0.25))
-                    if is_f5:
+                    if is_chatterbox or is_f5:
                         res = engine.synthesize(
                             txt,
                             voice=spk,
@@ -412,7 +425,7 @@ def run_server(
             voice = str(body.get("voice", "baritone_narrator"))
             mode = str(body.get("mode", "reels_viral"))
             accent = str(body.get("accent", "tehrani"))
-            if is_f5:
+            if is_chatterbox or is_f5:
                 if "[voice:" in text:
                     res = engine.synthesize_script(
                         text,

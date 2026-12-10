@@ -8,7 +8,7 @@
 
 <p>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Non--Commercial%20Attribution-e11d48?style=for-the-badge" alt="License" /></a>
-  <img src="https://img.shields.io/badge/Flagship%20F5--TTS-335M-2563eb?style=for-the-badge" alt="F5 Params" />
+  <img src="https://img.shields.io/badge/Flagship%20Chatterbox-536M%20Llama-2563eb?style=for-the-badge" alt="Chatterbox Params" />
   <img src="https://img.shields.io/badge/Fast%20FlowLM-109.5M-0ea5e9?style=for-the-badge" alt="FlowLM Params" />
   <img src="https://img.shields.io/badge/Accents-Tehrani%20%26%20Isfahani-16a34a?style=for-the-badge" alt="Accents" />
   <img src="https://img.shields.io/badge/Voices-38%20Studio%20Actors-7c3aed?style=for-the-badge" alt="Voices" />
@@ -48,15 +48,15 @@ flowchart LR
 
 | Component | Architecture | Parameters | Role |
 | :--- | :--- | ---: | :--- |
-| **Hakim Flagship F5-TTS** | `Persian-IPA-to-Speech-F5` (DiT + Vocos + ByT5 IPA) | **~335M** (+300M G2P) | Studio-grade human Persian pronunciation, Tehrani & Isfahani accents |
+| **Hakim Flagship Chatterbox** | `Chatterbox-Persian-Expressive` V2.5 (Llama T3 + S3Gen + Auto-Ezafe ALBERT) | **~536M** (+45M Ezafe) | Natural human Persian, 465h YouTube/Cinema/6-emotion speech, native `a/e/o` diacritics, zero-shot cloning |
+| **Hakim F5-TTS (Optional)** | `Persian-IPA-to-Speech-F5` (DiT + Vocos + ByT5 IPA) | **~335M** (+300M G2P) | Alternative Unicode IPA diffusion backend |
 | **Hakim Fast FlowLM** | 6-layer Flow-Matching Transformer + Mimi Codec | **109,501,826** (`109.50M`) | Lightweight fast local model (`89.45M` FlowLM + `20.05M` Mimi) |
-| **Colloquial G2P Frontend** | `persian-g2p-tiny` (ONNX int8) + Accent Adapter | **8,260,000** (`8.26M`) | `a / e / o` vowels, ezafe, Tehrani & Isfahani spoken forms |
 
 ---
 
 ## Features
 
-- **Dual-Backend Engine:** **Flagship 335M F5-TTS (`--backend f5`, default)** for crisp, human-grade Persian Unicode IPA pronunciation + **Fast 109.5M FlowLM (`--backend neural`)** for ultra-lightweight local synthesis.
+- **Flagship 536M Chatterbox Persian Expressive V2.5 (`--backend chatterbox`, default):** Direct Persian script (no broken IPA G2P), trained on 465 hours of Iranian YouTube, Cinema, Mana-TTS, and 6-emotion speech, with automatic Ezafe tagging (`abreza/persian-ezafe-albert`), native `a/e/o` diacritics (`َ ِ ُ ّ ٔ`), zero-shot cloning, and natural fast pacing. Also includes `--backend f5` (335M) and `--backend neural` (109.5M).
 - **Native Persian Accents (`--accent`):** Built-in **Tehrani (`tehrani`)**, **Isfahani (`isfahani`)**, and **Neutral (`neutral`)** colloquial speech adapters in both the TTS engine and `hakim-farsi` writing skill.
 - **38 Studio-Denoised Voices** across Reels hooks (`reels_in_this_world`), YouTube creators (`baritone_narrator`, `actor_keoxer_hype`), fast explainers (`reels_explainer_pro`, `reels_female_explainer`), anime/game actors (`actor_anime_villain`, `actor_cinema_trailer`, `game_cj_street`, `game_jason_gta6`), and 48 kHz studio actors.
 - **9 Broadcast Delivery & Mastering Modes:** `reels_viral`, `keoxer_youtube`, `trailer_in_this_world`, `explainer_fast`, `game_character`, `anime_dramatic`, `soft_story`, `podcast_studio`, `raw`.

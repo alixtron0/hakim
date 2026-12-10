@@ -1,0 +1,47 @@
+# Hakim-FlowLM fine-tuning config for single RTX 5070 (12 GB VRAM).
+# Warm-starts directly from assets/models/pocket_farsi_v2/model_local.yaml (109.5M neural FlowLM + Mimi)
+# and adapts it on Hakim's modern Persian conversational + dramatic film/YouTube corpus.
+
+model_config: C:/Users/TS/Desktop/hakim/assets/models/pocket_farsi_v2/model_local.yaml
+start_from_pretrained: true
+
+data:
+  train_jsonl: C:/Users/TS/Desktop/hakim/data/hakim_modern_fa/train.jsonl
+  valid_jsonl: C:/Users/TS/Desktop/hakim/data/hakim_modern_fa/valid.jsonl
+  max_duration_sec: 15.0
+  max_voice_prompt_sec: 5.0
+  precompute: false
+  loader_procs: 0
+
+flow:
+  type: lsd
+  kwargs: {}
+
+flow_batch_multiplier: 4
+eos_loss_weight: 0.1
+text_dropout: 0.1
+voice_dropout: 0.1
+
+optim:
+  lr: 2e-5
+  schedule: cosine
+  warmup_steps: 100
+  lr_min_ratio: 0.1
+
+run_dir: C:/Users/TS/Desktop/hakim/checkpoints/hakim_flowlm_v1
+compile: false
+batch_size: 4
+grad_accum_steps: 4
+max_steps: 200
+stats_ema_steps: 0
+ema_decay: 0.999
+log_freq: 20
+valid_freq: 100
+ckpt_freq: 100
+num_ckpt_keep: 5
+sample_cfg_coef: 2.0
+sample_sentences:
+  - "salAm bebin rAsteS ro bexAy in sedA xeyli tabii va xodemuni Sode"
+  - "vAqean fekr kardi in bAzi haminjA tamum miSe hAlA nobate mane"
+  - "Arum bAS negarAne hiCi nabAS hameCi kamkam dorost miSe"
+sample_freq: 200

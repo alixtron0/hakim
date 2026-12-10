@@ -1,0 +1,39 @@
+# Hakim Non-Commercial Attribution License (v1.0)
+Copyright (c) 2026 alixtron0 (https://github.com/alixtron0/hakim)
+
+This work ("Hakim" — including its source code, trained model weights, voice pipelines,
+REST API, and Modern Persian AI skills) is licensed under the terms of the
+Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License
+(CC BY-NC-SA 4.0), together with the following explicit conditions:
+
+1. STRICTLY NON-COMMERCIAL (NO PAID APPS WITHOUT PERMISSION)
+   You may NOT use, embed, host, resell, or offer Hakim (or any fine-tuned derivative,
+   voice model, API wrapper, or generated commercial service) inside any paid application,
+   monetized SaaS, subscription product, commercial API, or revenue-generating product
+   without prior explicit written permission and a commercial license from the author
+   (alixtron0 — https://github.com/alixtron0/hakim).
+
+2. MANDATORY ATTRIBUTION & REPOSITORY TAG FOR FREE / PUBLIC USE
+   Free, personal, academic, research, and open/public projects ARE permitted to use,
+   study, and build upon Hakim ONLY IF they provide clear, visible attribution that
+   links to and tags the official GitHub repository:
+
+       Powered by Hakim — https://github.com/alixtron0/hakim (@alixtron0)
+
+   Attribution must appear in:
+   - The project README / documentation / About page, AND
+   - Public demos, posts, or open-source releases using Hakim.
+
+3. SHARE-ALIKE
+   If you remix, fine-tune, transform, or build upon Hakim for non-commercial public
+   release, you must distribute your contributions under this same Non-Commercial
+   Attribution license and retain this LICENSE file intact.
+
+4. UPSTREAM ATTRIBUTIONS
+   Hakim builds upon open research components including pocket-tts / pocket-tts-farsi-v2
+   (CC BY-NC 4.0), persian-g2p-tiny (MIT), tiny-ava / tiny-voca (Apache-2.0 / CC BY 4.0),
+   and CC0 Persian speech datasets (Mana-TTS, PerSets Filimo/YouTube ASR).
+
+5. DISCLAIMER
+   THE SOFTWARE AND MODELS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED. FOR COMMERCIAL LICENSING INQUIRIES, CONTACT @alixtron0 VIA GITHUB.

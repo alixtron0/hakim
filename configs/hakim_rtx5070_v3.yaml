@@ -1,0 +1,47 @@
+# Hakim-FlowLM v3 fine-tuning config for RTX 5070 (12 GB VRAM).
+# Trained ONLY on studio-denoised, Whisper-verified (sim >= 0.72), multi-utterance speakers
+# with the fixed prompt != target dataloader so the model NEVER learns to echo prompts.
+
+model_config: C:/Users/TS/Desktop/hakim/assets/models/pocket_farsi_v2/model_local.yaml
+start_from_pretrained: true
+
+data:
+  train_jsonl: C:/Users/TS/Desktop/hakim/data/hakim_modern_fa_v3/train.jsonl
+  valid_jsonl: C:/Users/TS/Desktop/hakim/data/hakim_modern_fa_v3/valid.jsonl
+  max_duration_sec: 10.5
+  max_voice_prompt_sec: 4.5
+  precompute: false
+  loader_procs: 0
+
+flow:
+  type: lsd
+  kwargs: {}
+
+flow_batch_multiplier: 4
+eos_loss_weight: 0.20
+text_dropout: 0.05
+voice_dropout: 0.15
+
+optim:
+  lr: 8e-6
+  schedule: cosine
+  warmup_steps: 80
+  lr_min_ratio: 0.1
+
+run_dir: C:/Users/TS/Desktop/hakim/checkpoints/hakim_flowlm_v3
+compile: false
+batch_size: 4
+grad_accum_steps: 4
+max_steps: 600
+stats_ema_steps: 0
+ema_decay: 0.9995
+log_freq: 40
+valid_freq: 150
+ckpt_freq: 150
+num_ckpt_keep: 5
+sample_cfg_coef: 2.0
+sample_sentences:
+  - "salAm bebin rAsteS ro bexAy in sedA xeyli tabii Sode"
+  - "vAqean fekr kardi in bAzi haminjA tamum miSe"
+  - "Arum bAS negarAne hiCi nabAS"
+sample_freq: 600

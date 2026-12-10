@@ -1,0 +1,48 @@
+# Hakim-FlowLM v2 fine-tuning config for RTX 5070 (12 GB VRAM).
+# Trained on ~3,000 diverse modern Persian clips (Filimo film/dubbing + YouTube + Mana-TTS)
+# with anti-overfitting discipline: ~2 epochs (360 steps @ eff batch 16), gentle LR 1e-5,
+# 150-clip held-out validation set, and EMA 0.9995 so zero-shot voice cloning stays razor-sharp.
+
+model_config: C:/Users/TS/Desktop/hakim/assets/models/pocket_farsi_v2/model_local.yaml
+start_from_pretrained: true
+
+data:
+  train_jsonl: C:/Users/TS/Desktop/hakim/data/hakim_modern_fa_v2/train.jsonl
+  valid_jsonl: C:/Users/TS/Desktop/hakim/data/hakim_modern_fa_v2/valid.jsonl
+  max_duration_sec: 12.0
+  max_voice_prompt_sec: 4.8
+  precompute: false
+  loader_procs: 0
+
+flow:
+  type: lsd
+  kwargs: {}
+
+flow_batch_multiplier: 4
+eos_loss_weight: 0.15
+text_dropout: 0.15
+voice_dropout: 0.15
+
+optim:
+  lr: 1e-5
+  schedule: cosine
+  warmup_steps: 60
+  lr_min_ratio: 0.1
+
+run_dir: C:/Users/TS/Desktop/hakim/checkpoints/hakim_flowlm_v2
+compile: false
+batch_size: 4
+grad_accum_steps: 4
+max_steps: 360
+stats_ema_steps: 0
+ema_decay: 0.9995
+log_freq: 30
+valid_freq: 120
+ckpt_freq: 120
+num_ckpt_keep: 5
+sample_cfg_coef: 2.0
+sample_sentences:
+  - "salAm bebin rAsteS ro bexAy in sedA xeyli tabii Sode"
+  - "vAqean fekr kardi in bAzi haminjA tamum miSe"
+  - "Arum bAS negarAne hiCi nabAS"
+sample_freq: 360

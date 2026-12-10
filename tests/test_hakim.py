@@ -117,3 +117,13 @@ def test_neural_flowlm_synthesis(tmp_path: Path):
     out_wav = tmp_path / "neural.wav"
     engine.save_wav(out_wav, res.audio, res.sample_rate)
     assert out_wav.exists()
+
+
+def test_accents_tehrani_and_isfahani():
+    from hakim_tts.accents import apply_accent
+
+    t = apply_accent("اگر می‌خواهم به خانه و تهران بروم دیگر نمی‌دانم.", accent="tehrani")
+    assert "اگه" in t and "می‌خوام" in t and "خونه" in t and "تهرون" in t and "نمی‌دونم" in t
+
+    isf = apply_accent("بهش بگو حالش چیه و گوشیش کجاست.", accent="isfahani")
+    assert "بِهِس" in isf and "حالِس" in isf and "چِس" in isf and "گوشیس" in isf and "کُجاس" in isf

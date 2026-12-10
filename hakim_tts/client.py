@@ -38,6 +38,7 @@ class HakimClient:
         out_wav: str | Path,
         voice: str = "baritone_narrator",
         mode: str = "reels_viral",
+        accent: str = "tehrani",
         best_of: int = 2,
         mastering: bool = True,
         speed: float | None = None,
@@ -46,6 +47,7 @@ class HakimClient:
             "text": text,
             "voice": voice,
             "mode": mode,
+            "accent": accent,
             "best_of": best_of,
             "mastering": mastering,
             "format": "json",
@@ -63,13 +65,14 @@ class HakimClient:
         turns: list[dict],
         out_wav: str | Path,
         out_timings_json: str | Path | None = None,
+        accent: str = "tehrani",
         best_of: int = 2,
         mastering: bool = True,
     ) -> dict:
         """Generate a multi-speaker Persian conversation WAV + frame-accurate per-turn timings."""
         res = self._request(
             "/api/dialogue",
-            {"turns": turns, "best_of": best_of, "mastering": mastering, "format": "json"},
+            {"turns": turns, "accent": accent, "best_of": best_of, "mastering": mastering, "format": "json"},
         )
         out = Path(out_wav)
         out.parent.mkdir(parents=True, exist_ok=True)

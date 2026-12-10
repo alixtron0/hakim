@@ -13,6 +13,7 @@ from urllib.parse import quote
 import soundfile as sf
 
 from hakim_data.build_clean_v3 import denoise_and_trim_24k
+from .accents import SUPPORTED_ACCENTS, apply_accent
 from .neural_engine import SAMPLE_RATE, VOICE_MODES, level_chunk_loudness, natural_gap
 
 STUDIO_HTML = """<!doctype html>
@@ -55,6 +56,14 @@ STUDIO_HTML = """<!doctype html>
       <div>
         <label for="voice">صدای مرجع (Voice)</label>
         <select id="voice"></select>
+      </div>
+      <div>
+        <label for="accent">لهجه فارسی (Accent)</label>
+        <select id="accent">
+          <option value="tehrani" selected>تهرانی امروزی (Tehrani)</option>
+          <option value="isfahani">اصفهانی (Isfahani)</option>
+          <option value="neutral">معیار محاوره‌ای (Neutral)</option>
+        </select>
       </div>
       <div>
         <label for="mode">حالت اجرا و مسترینگ (Mode)</label>
@@ -138,6 +147,7 @@ document.getElementById("go").onclick = async () => {
       body: JSON.stringify({
         text: document.getElementById("txt").value,
         voice: vSel.value,
+        accent: document.getElementById("accent").value,
         mode: mSel.value,
         decode_steps: Number(steps.value),
         speed: Number(speed.value),
@@ -188,12 +198,18 @@ def run_server(
     host: str = "127.0.0.1",
     port: int = 8790,
     models_dir: str | Path = "assets/models",
-    backend: str = "neural",
+    backend: str = "f5",
     model_config: str | Path | None = None,
 ) -> None:
-    from .neural_engine import HakimNeuralTTS
+    is_f5 = backend == "f5"
+    if is_f5:
+        from .f5_engine import HakimF5TTS
 
-    engine = HakimNeuralTTS(model_config=model_config, g2p_models_dir=models_dir)
+        engine = HakimF5TTS()
+    else:
+        from .neural_engine import HakimNeuralTTS
+
+        engine = HakimNeuralTTS(model_config=model_config, g2p_models_dir=models_dir)
     modes_payload = [
         {"name": m.name, "label_fa": m.label_fa, "temp": m.temp, "decode_steps": m.decode_steps, "speed": m.speed, "pause_sec": m.pause_sec}
         for m in VOICE_MODES.values()
@@ -239,26 +255,41 @@ def run_server(
                 self.wfile.write(html_bytes)
                 return
             if self.path == "/api/health":
-                flow_p = sum(p.numel() for p in engine.model.flow_lm.parameters())
-                mimi_p = sum(p.numel() for p in engine.model.mimi.parameters())
-                self._send_json({
-                    "status": "ok",
-                    "device": engine.device,
-                    "model_config": str(engine.model_config),
-                    "params": {
+                if is_f5:
+                    params_info = {
+                        "backend": "f5-335m",
+                        "total_neural": 335_000_000,
+                        "g2p_byt5": 300_000_000,
+                        "grand_total": 635_000_000,
+                    }
+                    cfg_str = "KiaBush/Persian-IPA-to-Speech-F5"
+                else:
+                    flow_p = sum(p.numel() for p in engine.model.flow_lm.parameters())
+                    mimi_p = sum(p.numel() for p in engine.model.mimi.parameters())
+                    params_info = {
+                        "backend": "flowlm-109m",
                         "flow_lm": flow_p,
                         "mimi_codec": mimi_p,
                         "total_neural": flow_p + mimi_p,
                         "g2p_onnx": 8_260_000,
                         "grand_total": flow_p + mimi_p + 8_260_000,
-                    },
+                    }
+                    cfg_str = str(engine.model_config)
+                self._send_json({
+                    "status": "ok",
+                    "backend": backend,
+                    "device": engine.device,
+                    "model_config": cfg_str,
+                    "params": params_info,
                     "voices_count": len(engine.available_voices()),
+                    "accents": list(SUPPORTED_ACCENTS),
                     "modes": list(VOICE_MODES.keys()),
                 })
                 return
             if self.path == "/api/voices":
                 self._send_json({
                     "voices": list(engine.available_voices().keys()),
+                    "accents": list(SUPPORTED_ACCENTS),
                     "modes": modes_payload,
                 })
                 return
@@ -300,20 +331,31 @@ def run_server(
                         continue
                     spk = str(t.get("speaker") or t.get("voice") or "baritone_narrator")
                     mode = str(t.get("mode", "reels_viral"))
+                    accent = str(t.get("accent", body.get("accent", "tehrani")))
                     pause_after = float(t.get("pause_after", 0.25))
-                    res = engine.synthesize(
-                        txt,
-                        voice=spk,
-                        mode=mode,
-                        temp=t.get("temp"),
-                        decode_steps=t.get("decode_steps"),
-                        speed=t.get("speed"),
-                        mastering=mastering,
-                        best_of=best_of,
-                    )
+                    if is_f5:
+                        res = engine.synthesize(
+                            txt,
+                            voice=spk,
+                            mode=mode,
+                            accent=accent,
+                            speed=t.get("speed"),
+                            mastering=mastering,
+                        )
+                    else:
+                        res = engine.synthesize(
+                            apply_accent(txt, accent=accent),
+                            voice=spk,
+                            mode=mode,
+                            temp=t.get("temp"),
+                            decode_steps=t.get("decode_steps"),
+                            speed=t.get("speed"),
+                            mastering=mastering,
+                            best_of=best_of,
+                        )
                     turn_waves.append(res.audio)
                     pauses.append(pause_after)
-                    meta_turns.append({"index": idx, "speaker": spk, "mode": mode, "text": txt})
+                    meta_turns.append({"index": idx, "speaker": spk, "mode": mode, "accent": accent, "text": txt})
 
                 if not turn_waves:
                     self._send_json({"error": "No valid turns to synthesize."}, status=400)
@@ -369,11 +411,31 @@ def run_server(
             text = str(body.get("text", "")).strip()
             voice = str(body.get("voice", "baritone_narrator"))
             mode = str(body.get("mode", "reels_viral"))
-            if "[voice:" in text:
+            accent = str(body.get("accent", "tehrani"))
+            if is_f5:
+                if "[voice:" in text:
+                    res = engine.synthesize_script(
+                        text,
+                        default_voice=voice,
+                        default_mode=mode,
+                        default_accent=accent,
+                        mastering=bool(body.get("mastering", True)),
+                    )
+                else:
+                    res = engine.synthesize(
+                        text,
+                        voice=voice,
+                        mode=mode,
+                        accent=accent,
+                        speed=body.get("speed"),
+                        pause_sec=body.get("pause_sec"),
+                        mastering=bool(body.get("mastering", True)),
+                    )
+            elif "[voice:" in text:
                 res = engine.synthesize_script(text, default_voice=voice, default_mode=mode)
             else:
                 res = engine.synthesize(
-                    text,
+                    apply_accent(text, accent=accent),
                     voice=voice,
                     mode=mode,
                     temp=body.get("temp"),

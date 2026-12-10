@@ -26,7 +26,7 @@ from .frontend import HakimFrontend, parse_script_lines
 SAMPLE_RATE = 24000
 CAP_RATIO = 0.96
 MAX_VOICE_SEC = 4.5
-MAX_TOKENS_PER_CHUNK = 24
+MAX_TOKENS_PER_CHUNK = 48
 MIN_TOKENS_PER_CHUNK = 5
 PAUSE_TAG_RE = re.compile(r"\[pause:([0-9.]+)\]")
 
@@ -319,7 +319,7 @@ class HakimNeuralTTS:
         device: str = "auto",
         temp: float = 0.3,
         lsd_decode_steps: int = 2,
-        eos_threshold: float = -1.8,
+        eos_threshold: float = -2.0,
     ):
         import torch
         import yaml
@@ -444,14 +444,18 @@ class HakimNeuralTTS:
         target_takes = max(1, min(best_of, 3))
         max_attempts = target_takes + retries
 
+        min_sec = max(0.55, n_tok * 0.12)
+
         for _ in range(max_attempts):
-            wav_t = self.model.generate_audio(state, ph_text, frames_after_eos=0)
+            wav_t = self.model.generate_audio(state, ph_text, frames_after_eos=2)
             wav = wav_t.detach().float().cpu().numpy().astype(np.float32).reshape(-1)
             dur = len(wav) / SAMPLE_RATE
             if dur <= CAP_RATIO * cap:
                 trimmed = apply_cosine_fades(trim_silence(wav, SAMPLE_RATE), SAMPLE_RATE)
                 t_dur = len(trimmed) / SAMPLE_RATE
-                # Director score: prefer natural Persian pacing (~0.25s/token) & healthy vocal energy
+                if t_dur < min_sec:
+                    continue
+                # Director score: prefer natural Persian pacing (~0.22s/token) & healthy vocal energy
                 pace_err = abs(t_dur - ideal_sec) / max(ideal_sec, 0.5)
                 rms = float(np.sqrt(np.mean(trimmed.astype(np.float64) ** 2))) if trimmed.size else 0.0
                 energy_pen = 0.0 if rms >= 0.025 else 0.5

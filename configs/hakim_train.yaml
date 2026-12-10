@@ -18,7 +18,7 @@ flow:
   kwargs: {}
 
 flow_batch_multiplier: 4
-eos_loss_weight: 0.20
+eos_loss_weight: 0.35
 text_dropout: 0.05
 voice_dropout: 0.15
 
@@ -32,7 +32,7 @@ run_dir: C:/Users/TS/Desktop/hakim/checkpoints/hakim_model
 compile: false
 batch_size: 4
 grad_accum_steps: 4
-max_steps: 3500
+max_steps: 10000
 stats_ema_steps: 0
 ema_decay: 0.9995
 log_freq: 50

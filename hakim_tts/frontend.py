@@ -59,7 +59,22 @@ MODERN_PERSIAN_LEXICON: dict[str, str] = {
     "کلاً": "kollan", "کلا": "kollan", "واقعاً": "vAqean", "واقعا": "vAqean",
     "انیمه": "anime", "ویلن": "vilen", "پرامپت": "prAmpt", "مدل": "model",
     "آپدیت": "Apdeyt", "یوتیوب": "yutyub", "پادکست": "pAdkast", "چیل": "Cil",
-    "حکیم": "hakim",
+    "حکیم": "hakim", "حکیمه": "hakime",
+    "سه‌بعدی": "sebo?di", "سه بعدی": "sebo?di",
+    "صداپیشه": "sedApiSe", "صداپیشه‌ها": "sedApiSehA",
+    "دقیقاً": "daqiqan", "دقیقا": "daqiqan",
+    "کاملاً": "kAmelan", "کاملا": "kAmelan",
+    "حتماً": "hatman", "حتما": "hatman",
+    "مثلاً": "masalan", "مثلا": "masalan",
+    "معمولاً": "ma?mulan", "تقریباً": "taqriban",
+    "منو": "mano", "خودت": "xodet", "خودم": "xodam", "خودش": "xodeS",
+    "سرته": "sarete", "سرمه": "sarame", "داره": "dAre", "نداره": "nadAre",
+    "استودیویی": "estudiyoyi", "استودیو": "estudiyo",
+    "کاراکتر": "kArAkter", "سریال": "seriyAl", "کانال": "kAnAl",
+    "ویدیو": "vidiyo", "رباتی": "robAti", "رباتیه": "robAtiye", "رباته": "robAte",
+    "تکون": "tekun", "بترکه": "betereke", "پشمام": "paSmAm",
+    "گوشی": "guSi", "سیستم": "sistem", "اضافه": "ezAfe",
+    "محاوره‌ای": "mohAvere?i", "مصنوعی": "masnu?i", "مصنوعیه": "masnu?iye", "مصنوعی‌ها": "masnu?ihA",
 }
 
 EN_LETTERS = {
@@ -111,8 +126,8 @@ def normalize_text(text: str) -> str:
     s = unicodedata.normalize("NFC", text)
     s = "".join(CHAR_MAP.get(ch, ch) for ch in s)
     s = expand_numbers(s)
-    # Keep short-vowel diacritics (\u064e a, \u064f o, \u0650 e) and tashdid (\u0651); strip others.
-    s = re.sub(r"[\u064b-\u064d\u0652-\u065f\u0670]", "", s)
+    # Keep tanvin fatha (\u064b), short-vowel diacritics (\u064e a, \u064f o, \u0650 e) and tashdid (\u0651).
+    s = re.sub(r"[\u064c-\u064d\u0652-\u065f\u0670]", "", s)
     s = re.sub(r"\.{3,}", "…", s)
     s = re.sub(r"-{2,}|\s-\s", "—", s)
     s = re.sub(r"\u200c+", "\u200c", s)

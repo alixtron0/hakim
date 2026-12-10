@@ -18,6 +18,7 @@ from scipy.signal import resample_poly
 import soundfile as sf
 
 from .accents import apply_accent
+from .diacritics import apply_persian_diacritics
 from .frontend import int_to_persian_words
 from .neural_engine import (
     PAUSE_TAG_RE,
@@ -96,7 +97,7 @@ def _base_len(s: str) -> int:
     return len(_DIAC_STRIP_RE.sub("", s))
 
 
-def _chunk_persian(text: str, max_chars: int = 105, min_chars: int = 32) -> list[str]:
+def _chunk_persian(text: str, max_chars: int = 82, min_chars: int = 24) -> list[str]:
     """Split Persian text into 3-7s chunks that avoid both premature EOS and trailing drift."""
     paragraphs = [p.strip() for p in re.split(r"\n+", text) if p.strip()]
     out: list[str] = []
@@ -294,6 +295,7 @@ class HakimChatterboxTTS:
             if not cleaned:
                 continue
             normed = _normalize_persian_native(apply_accent(cleaned, accent=accent))
+            normed = apply_persian_diacritics(normed)
             if self._ezafe is not None:
                 normed = self._ezafe.annotate(normed)
             for ch in _chunk_persian(normed):
@@ -333,11 +335,14 @@ class HakimChatterboxTTS:
                     parts.append(g)
 
         full = np.concatenate(parts)
+        filter_chain = None
+        if mastering and vm.mastering_filter:
+            filter_chain = f"afftdn=nf=-24:tn=1,{vm.mastering_filter}"
         full = apply_studio_mastering(
             full,
             SAMPLE_RATE,
             speed=eff_speed,
-            filter_chain=vm.mastering_filter if mastering else None,
+            filter_chain=filter_chain,
         )
         peak = float(np.max(np.abs(full))) if full.size else 0.0
         if peak > 0.98:

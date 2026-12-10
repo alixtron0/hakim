@@ -201,9 +201,14 @@ def run_server(
     backend: str = "chatterbox",
     model_config: str | Path | None = None,
 ) -> None:
+    is_v2 = backend in {"hakim_v2", "omnivoice"}
     is_chatterbox = backend == "chatterbox"
     is_f5 = backend == "f5"
-    if is_chatterbox:
+    if is_v2:
+        from .omnivoice_engine import HakimOmniVoiceTTS
+
+        engine = HakimOmniVoiceTTS(model_id=model_config)
+    elif is_chatterbox:
         from .chatterbox_engine import HakimChatterboxTTS
 
         engine = HakimChatterboxTTS()
@@ -260,7 +265,15 @@ def run_server(
                 self.wfile.write(html_bytes)
                 return
             if self.path == "/api/health":
-                if is_chatterbox:
+                if is_v2:
+                    total_p = sum(p.numel() for p in engine.model.parameters())
+                    params_info = {
+                        "backend": "hakim-v2-600m",
+                        "total_neural": total_p,
+                        "grand_total": total_p,
+                    }
+                    cfg_str = str(engine.model_id)
+                elif is_chatterbox:
                     params_info = {
                         "backend": "chatterbox-536m",
                         "total_neural": 536_000_000,
@@ -300,8 +313,10 @@ def run_server(
                 })
                 return
             if self.path == "/api/voices":
+                catalog = engine.voice_catalog() if hasattr(engine, "voice_catalog") else []
                 self._send_json({
                     "voices": list(engine.available_voices().keys()),
+                    "catalog": catalog,
                     "accents": list(SUPPORTED_ACCENTS),
                     "modes": modes_payload,
                 })
@@ -346,7 +361,7 @@ def run_server(
                     mode = str(t.get("mode", "reels_viral"))
                     accent = str(t.get("accent", body.get("accent", "tehrani")))
                     pause_after = float(t.get("pause_after", 0.25))
-                    if is_chatterbox or is_f5:
+                    if is_v2 or is_chatterbox or is_f5:
                         res = engine.synthesize(
                             txt,
                             voice=spk,
@@ -425,7 +440,7 @@ def run_server(
             voice = str(body.get("voice", "baritone_narrator"))
             mode = str(body.get("mode", "reels_viral"))
             accent = str(body.get("accent", "tehrani"))
-            if is_chatterbox or is_f5:
+            if is_v2 or is_chatterbox or is_f5:
                 if "[voice:" in text:
                     res = engine.synthesize_script(
                         text,
